@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState, useCallback } from 'react'
 import AdminLayout from '@/components/shared/AdminLayout'
-import { collection, getDocs, addDoc, updateDoc, doc, query, orderBy, serverTimestamp } from 'firebase/firestore'
+import { collection, getDocs, addDoc, updateDoc, doc, query, orderBy, serverTimestamp, runTransaction, increment } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
 import { RedeemItem, RedeemClaim, formatDate } from '@/types'
 import { Gift, Plus, X, Package, CheckCircle, Clock, XCircle, RefreshCw } from 'lucide-react'
@@ -64,9 +64,35 @@ export default function RedeemPage() {
 
   const handleClaimStatus = async (claim: RedeemClaim, status: 'processing' | 'completed' | 'rejected') => {
     try {
-      await updateDoc(doc(db, 'redeemClaims', claim.id), { status, updatedAt: serverTimestamp() })
+      await runTransaction(db, async (tx) => {
+        const claimRef = doc(db, 'redeemClaims', claim.id)
+        
+        if (status === 'completed') {
+          const itemRef = doc(db, 'redeemItems', claim.itemId)
+          const itemSnap = await tx.get(itemRef)
+          if (itemSnap.exists()) {
+            const currentStock = itemSnap.data().stock || 0
+            if (currentStock <= 0) {
+              throw new Error('Stok hadiah sudah habis!')
+            }
+            tx.update(itemRef, { stock: increment(-1) })
+          }
+        } else if (status === 'rejected') {
+          const memberRef = doc(db, 'members', claim.memberId)
+          tx.update(memberRef, {
+            points: increment(claim.pointsUsed),
+            updatedAt: serverTimestamp()
+          })
+        }
+
+        tx.update(claimRef, { status, updatedAt: serverTimestamp() })
+      })
+
       toast.success(`Klaim ${status === 'completed' ? 'diselesaikan' : status === 'rejected' ? 'ditolak' : 'diproses'}!`)
-    } catch { toast.error('Gagal memperbarui status') }
+    } catch (err: any) {
+      console.error('Error updating claim status:', err)
+      toast.error(err instanceof Error ? err.message : 'Gagal memperbarui status')
+    }
   }
 
   const statusBadge = (status: string) => {
@@ -106,44 +132,48 @@ export default function RedeemPage() {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-2 p-1 glass-card rounded-xl w-fit">
-          {[{ key: 'claims', label: 'Klaim Masuk', count: pendingCount }, { key: 'items', label: 'Katalog Hadiah' }].map(t => (
-            <button key={t.key} onClick={() => setTab(t.key as 'claims' | 'items')}
-              className={clsx('px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2',
-                tab === t.key ? 'bg-[#C9922B] text-black' : 'text-white/50 hover:text-white')}>
-              {t.label}
-              {t.count !== undefined && t.count > 0 && (
-                <span className={clsx('text-xs px-1.5 py-0.5 rounded-full', tab === t.key ? 'bg-black/20 text-black' : 'bg-red-500 text-white')}>{t.count}</span>
-              )}
-            </button>
-          ))}
+        <div className="max-w-full overflow-hidden">
+          <div className="flex gap-2 p-1 glass-card rounded-xl w-fit overflow-x-auto scrollbar-none">
+            {[{ key: 'claims', label: 'Klaim Masuk', count: pendingCount }, { key: 'items', label: 'Katalog Hadiah' }].map(t => (
+              <button key={t.key} onClick={() => setTab(t.key as 'claims' | 'items')}
+                className={clsx('px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 shrink-0',
+                  tab === t.key ? 'bg-[#C9922B] text-black' : 'text-white/50 hover:text-white')}>
+                {t.label}
+                {t.count !== undefined && t.count > 0 && (
+                  <span className={clsx('text-xs px-1.5 py-0.5 rounded-full', tab === t.key ? 'bg-black/20 text-black' : 'bg-red-500 text-white')}>{t.count}</span>
+                )}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Claims Tab */}
         {tab === 'claims' && (
-          <div className="space-y-4">
+          <div className="space-y-4 max-w-full overflow-hidden">
             {/* Status Filters */}
-            <div className="flex gap-2 overflow-x-auto pb-1">
-              {[
-                { key: 'all', label: 'Semua' },
-                { key: 'pending', label: 'Pending' },
-                { key: 'processing', label: 'Diproses' },
-                { key: 'completed', label: 'Selesai' },
-                { key: 'rejected', label: 'Ditolak' }
-              ].map(f => {
-                const count = f.key === 'all' ? claims.length : claims.filter(c => c.status === f.key).length
-                return (
-                  <button key={f.key} onClick={() => setClaimFilter(f.key as any)}
-                    className={clsx('px-3.5 py-2 rounded-xl text-xs font-medium border transition-all shrink-0 flex items-center gap-1.5',
-                      claimFilter === f.key
-                        ? 'bg-white/10 text-white border-white/20'
-                        : 'text-white/40 border-white/5 hover:text-white/60 hover:bg-white/5'
-                    )}>
-                    {f.label}
-                    {count > 0 && <span className="bg-white/10 px-1.5 py-0.5 rounded-full text-[10px]">{count}</span>}
-                  </button>
-                )
-              })}
+            <div className="max-w-full overflow-hidden">
+              <div className="flex gap-2 overflow-x-auto pb-1.5 scrollbar-none">
+                {[
+                  { key: 'all', label: 'Semua' },
+                  { key: 'pending', label: 'Pending' },
+                  { key: 'processing', label: 'Diproses' },
+                  { key: 'completed', label: 'Selesai' },
+                  { key: 'rejected', label: 'Ditolak' }
+                ].map(f => {
+                  const count = f.key === 'all' ? claims.length : claims.filter(c => c.status === f.key).length
+                  return (
+                    <button key={f.key} onClick={() => setClaimFilter(f.key as any)}
+                      className={clsx('px-3.5 py-2 rounded-xl text-xs font-medium border transition-all shrink-0 flex items-center gap-1.5',
+                        claimFilter === f.key
+                          ? 'bg-white/10 text-white border-white/20'
+                          : 'text-white/40 border-white/5 hover:text-white/60 hover:bg-white/5'
+                      )}>
+                      {f.label}
+                      {count > 0 && <span className="bg-white/10 px-1.5 py-0.5 rounded-full text-[10px]">{count}</span>}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
 
             <div className="glass-card rounded-2xl overflow-hidden">
@@ -158,44 +188,54 @@ export default function RedeemPage() {
                     const date = claim.createdAt ? formatDate(claim.createdAt instanceof Date ? claim.createdAt : (claim.createdAt as { toDate(): Date }).toDate()) : '-'
                     return (
                       <div key={claim.id} className="p-4 hover:bg-white/3 transition-colors">
-                        <div className="flex items-start gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-[#C9922B]/20 flex items-center justify-center shrink-0">
-                            <Gift size={18} className="text-[#C9922B]" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <p className="font-medium text-white">{claim.memberName}</p>
-                              {statusBadge(claim.status)}
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
+                          <div className="flex items-start gap-3 flex-1 min-w-0">
+                            <div className="w-10 h-10 rounded-xl bg-[#C9922B]/20 flex items-center justify-center shrink-0">
+                              <Gift size={18} className="text-[#C9922B]" />
                             </div>
-                            <p className="text-sm text-white/60 mt-0.5">Ingin menukar: <span className="text-[#C9922B]">{claim.itemName}</span></p>
-                            <p className="text-xs text-white/30">{claim.memberPhone} · {claim.pointsUsed} poin · {date}</p>
-                          </div>
-                          {claim.status === 'pending' && (
-                            <div className="flex gap-2 shrink-0">
-                              <button onClick={() => handleClaimStatus(claim, 'processing')}
-                                className="text-xs px-3 py-1.5 rounded-lg bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 transition-all font-medium">
-                                Proses
-                              </button>
-                              <button onClick={() => handleClaimStatus(claim, 'completed')}
-                                className="text-xs px-3 py-1.5 rounded-lg bg-green-500/20 text-green-400 hover:bg-green-500/30 transition-all font-medium">
-                                Selesai
-                              </button>
-                              <button onClick={() => handleClaimStatus(claim, 'rejected')}
-                                className="text-xs px-2 py-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-all">
-                                <XCircle size={14} />
-                              </button>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <p className="font-medium text-white text-sm">{claim.memberName}</p>
+                                {statusBadge(claim.status)}
+                              </div>
+                              <p className="text-xs text-white/60 mt-0.5">Ingin menukar: <span className="text-[#C9922B] font-semibold">{claim.itemName}</span></p>
+                              <p className="text-[11px] text-white/35 mt-0.5">{claim.memberPhone} · {claim.pointsUsed} poin · {date}</p>
                             </div>
-                          )}
-                          {claim.status === 'processing' && (
-                            <div className="flex gap-2 shrink-0">
-                              <button onClick={() => handleClaimStatus(claim, 'completed')}
-                                className="text-xs px-3 py-1.5 rounded-lg bg-green-500/20 text-green-400 hover:bg-green-500/30 transition-all font-medium">
-                                Selesai
-                              </button>
-                              <button onClick={() => handleClaimStatus(claim, 'rejected')}
-                                className="text-xs px-2 py-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-all">
-                                <XCircle size={14} />
-                              </button>
+                          </div>
+                          
+                          {/* Action Buttons */}
+                          {(claim.status === 'pending' || claim.status === 'processing') && (
+                            <div className="flex items-center gap-2 w-full sm:w-auto sm:shrink-0 justify-end pt-3 sm:pt-0 border-t border-white/5 sm:border-t-0">
+                              {claim.status === 'pending' && (
+                                <>
+                                  <button onClick={() => handleClaimStatus(claim, 'processing')}
+                                    className="flex-1 sm:flex-none text-center text-xs px-3 py-2 rounded-xl bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 transition-all font-semibold">
+                                    Proses
+                                  </button>
+                                  <button onClick={() => handleClaimStatus(claim, 'completed')}
+                                    className="flex-1 sm:flex-none text-center text-xs px-3 py-2 rounded-xl bg-green-500/20 text-green-400 hover:bg-green-500/30 transition-all font-semibold">
+                                    Selesai
+                                  </button>
+                                  <button onClick={() => handleClaimStatus(claim, 'rejected')}
+                                    className="p-2 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-all flex items-center justify-center"
+                                    title="Tolak">
+                                    <XCircle size={15} />
+                                  </button>
+                                </>
+                              )}
+                              {claim.status === 'processing' && (
+                                <>
+                                  <button onClick={() => handleClaimStatus(claim, 'completed')}
+                                    className="flex-1 sm:flex-none text-center text-xs px-4 py-2 rounded-xl bg-green-500/20 text-green-400 hover:bg-green-500/30 transition-all font-semibold">
+                                    Selesai
+                                  </button>
+                                  <button onClick={() => handleClaimStatus(claim, 'rejected')}
+                                    className="p-2 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-all flex items-center justify-center"
+                                    title="Tolak">
+                                    <XCircle size={15} />
+                                  </button>
+                                </>
+                              )}
                             </div>
                           )}
                         </div>

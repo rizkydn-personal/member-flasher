@@ -124,7 +124,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="fixed inset-0 z-40 bg-black/60 lg:hidden" onClick={() => setSidebarOpen(false)} />
       )}
 
-      <div className="flex-1 lg:ml-64 flex flex-col min-h-screen">
+      <div className="flex-1 lg:ml-64 flex flex-col min-h-screen max-w-full overflow-x-hidden">
         <header className="sticky top-0 z-30 flex items-center gap-4 px-4 py-3 bg-[#0A0A0F]/80 backdrop-blur border-b border-white/8">
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -134,7 +134,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </button>
           <div className="flex-1" />
         </header>
-        <main className="flex-1 p-4 lg:p-6">
+        <main className="flex-1 p-4 lg:p-6 max-w-full overflow-x-hidden">
           {children}
         </main>
       </div>

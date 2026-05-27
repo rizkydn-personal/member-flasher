@@ -1,0 +1,81 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helper Functions ──────────────────────────────────────────────
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Cek apakah user terdaftar di koleksi admins
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Cek apakah role admin adalah super_admin
+    function isSuperAdmin() {
+      return isAdmin() &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'super_admin';
+    }
+
+    // Cek apakah admin aktif
+    function isActiveAdmin() {
+      return isAdmin() &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.isActive == true;
+    }
+
+    // ── Admins ────────────────────────────────────────────────────────
+    match /admins/{adminId} {
+      allow read: if isActiveAdmin();
+      allow write: if isSuperAdmin();
+    }
+
+    // ── Counters ──────────────────────────────────────────────────────
+    match /counters/{counterId} {
+      allow read, write: if isActiveAdmin();
+    }
+
+    // ── Members ───────────────────────────────────────────────────────
+    match /members/{memberId} {
+      // Admin bisa baca & tulis semua member
+      allow read, write: if isActiveAdmin();
+
+      // Member bisa mencari dan membaca datanya sendiri tanpa Firebase Auth (unauthenticated)
+      allow read: if true;
+    }
+
+    // ── Transactions ──────────────────────────────────────────────────
+    match /transactions/{txId} {
+      // Admin bisa baca & tulis
+      allow read, write: if isActiveAdmin();
+
+      // Member bisa membaca transaksi tanpa Firebase Auth (unauthenticated)
+      allow read: if true;
+    }
+
+    // ── Redeem Items ──────────────────────────────────────────────────
+    match /redeemItems/{itemId} {
+      // Siapapun bisa membaca katalog hadiah (unauthenticated)
+      allow read: if true;
+      // Hanya admin yang bisa tambah/edit hadiah
+      allow write: if isActiveAdmin();
+    }
+
+    // ── Redeem Claims ─────────────────────────────────────────────────
+    match /redeemClaims/{claimId} {
+      // Admin bisa baca & update semua klaim
+      allow read, write: if isActiveAdmin();
+
+      // Member bisa buat klaim baru & baca klaim miliknya tanpa Firebase Auth (unauthenticated)
+      allow read, create: if true;
+    }
+
+    // ── Audit Logs ────────────────────────────────────────────────────
+    match /auditLogs/{logId} {
+      allow read: if isSuperAdmin();
+      allow create: if isActiveAdmin();
+    }
+
+  }
+}

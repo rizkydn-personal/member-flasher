@@ -83,54 +83,110 @@ export default function TransactionsPage() {
               Belum ada transaksi
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-white/8">
-                    {['Member', 'Perangkat', 'Tagihan', 'Diskon', 'Bayar', 'Poin', 'Rank', 'Tanggal', ''].map(h => (
-                      <th key={h} className="text-left px-4 py-3 text-xs text-white/40 font-medium uppercase tracking-wider whitespace-nowrap">{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.map(t => {
-                    const color = rankColors[t.rankAfter]
-                    const date = t.createdAt ? formatDate(t.createdAt instanceof Date ? t.createdAt : (t.createdAt as { toDate(): Date }).toDate()) : '-'
-                    return (
-                      <tr key={t.id} className="border-b border-white/5 last:border-0 hover:bg-white/3 transition-colors">
-                        <td className="px-4 py-3">
-                          <p className="font-medium text-white whitespace-nowrap">{t.memberName}</p>
-                          <p className="text-xs text-white/30">{t.memberPhone}</p>
-                        </td>
-                        <td className="px-4 py-3">
-                          <p className="text-white/80 whitespace-nowrap">{t.deviceType}</p>
-                          <p className="text-xs text-white/30 max-w-[120px] truncate">{t.damageType}</p>
-                        </td>
-                        <td className="px-4 py-3 text-white/60 whitespace-nowrap">{formatCurrency(t.totalBill)}</td>
-                        <td className="px-4 py-3 text-green-400 whitespace-nowrap">-{formatCurrency(t.discountAmount)}</td>
-                        <td className="px-4 py-3 font-medium text-white whitespace-nowrap">{formatCurrency(t.finalBill)}</td>
-                        <td className="px-4 py-3 text-[#C9922B]">+{t.pointsEarned}</td>
-                        <td className="px-4 py-3">
+            <div>
+              {/* Desktop Table View */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-white/8">
+                      {['Member', 'Perangkat', 'Tagihan', 'Diskon', 'Bayar', 'Poin', 'Rank', 'Tanggal', ''].map(h => (
+                        <th key={h} className="text-left px-4 py-3 text-xs text-white/40 font-medium uppercase tracking-wider whitespace-nowrap">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filtered.map(t => {
+                      const color = rankColors[t.rankAfter]
+                      const date = t.createdAt ? formatDate(t.createdAt instanceof Date ? t.createdAt : (t.createdAt as { toDate(): Date }).toDate()) : '-'
+                      return (
+                        <tr key={t.id} className="border-b border-white/5 last:border-0 hover:bg-white/3 transition-colors">
+                          <td className="px-4 py-3">
+                            <p className="font-medium text-white whitespace-nowrap">{t.memberName}</p>
+                            <p className="text-xs text-white/30">{t.memberPhone}</p>
+                          </td>
+                          <td className="px-4 py-3">
+                            <p className="text-white/80 whitespace-nowrap">{t.deviceType}</p>
+                            <p className="text-xs text-white/30 max-w-[120px] truncate">{t.damageType}</p>
+                          </td>
+                          <td className="px-4 py-3 text-white/60 whitespace-nowrap">{formatCurrency(t.totalBill)}</td>
+                          <td className="px-4 py-3 text-green-400 whitespace-nowrap">-{formatCurrency(t.discountAmount)}</td>
+                          <td className="px-4 py-3 font-medium text-white whitespace-nowrap">{formatCurrency(t.finalBill)}</td>
+                          <td className="px-4 py-3 text-[#C9922B]">+{t.pointsEarned}</td>
+                          <td className="px-4 py-3">
+                            <div className="flex items-center gap-1">
+                              <span className="text-xs px-2 py-0.5 rounded-full whitespace-nowrap font-medium"
+                                style={{ color, background: `${color}20` }}>
+                                {RANK_CONFIG[t.rankAfter].label}
+                              </span>
+                              {t.rankedUp && <ArrowUp size={12} className="text-green-400" />}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-white/40 text-xs whitespace-nowrap">{date}</td>
+                          <td className="px-4 py-3">
+                            <a href={buildWhatsApp(t)} target="_blank" rel="noopener noreferrer"
+                              className="p-1.5 rounded-lg text-white/30 hover:text-green-400 hover:bg-green-500/10 transition-all inline-flex">
+                              <MessageCircle size={15} />
+                            </a>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Card List View */}
+              <div className="block md:hidden divide-y divide-white/5">
+                {filtered.map(t => {
+                  const color = rankColors[t.rankAfter]
+                  const date = t.createdAt ? formatDate(t.createdAt instanceof Date ? t.createdAt : (t.createdAt as { toDate(): Date }).toDate()) : '-'
+                  return (
+                    <div key={t.id} className="p-4 space-y-3">
+                      <div className="flex items-start justify-between">
+                        <div>
+                          <p className="font-semibold text-white text-sm">{t.memberName}</p>
+                          <p className="text-xs text-white/40">{t.memberPhone}</p>
+                        </div>
+                        <div className="flex flex-col items-end">
                           <div className="flex items-center gap-1">
-                            <span className="text-xs px-2 py-0.5 rounded-full whitespace-nowrap font-medium"
+                            <span className="text-[10px] px-2 py-0.5 rounded-full font-medium"
                               style={{ color, background: `${color}20` }}>
                               {RANK_CONFIG[t.rankAfter].label}
                             </span>
-                            {t.rankedUp && <ArrowUp size={12} className="text-green-400" />}
+                            {t.rankedUp && <ArrowUp size={10} className="text-green-400" />}
                           </div>
-                        </td>
-                        <td className="px-4 py-3 text-white/40 text-xs whitespace-nowrap">{date}</td>
-                        <td className="px-4 py-3">
-                          <a href={buildWhatsApp(t)} target="_blank" rel="noopener noreferrer"
-                            className="p-1.5 rounded-lg text-white/30 hover:text-green-400 hover:bg-green-500/10 transition-all inline-flex">
-                            <MessageCircle size={15} />
-                          </a>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
+                          <p className="text-[10px] text-white/30 mt-1">{date}</p>
+                        </div>
+                      </div>
+
+                      <div className="bg-white/3 border border-white/5 rounded-xl p-3 grid grid-cols-2 gap-2 text-xs">
+                        <div>
+                          <p className="text-white/40">Perangkat</p>
+                          <p className="font-medium text-white/80 mt-0.5 truncate">{t.deviceType}</p>
+                          <p className="text-[10px] text-white/30 truncate">{t.damageType}</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-white/40">Bayar (Tagihan)</p>
+                          <p className="font-bold text-[#C9922B] mt-0.5">{formatCurrency(t.finalBill)}</p>
+                          <p className="text-[10px] text-white/35 mt-0.5">Tagihan: {formatCurrency(t.totalBill)}</p>
+                        </div>
+                        <div className="mt-1 pt-1 border-t border-white/5 col-span-2 flex justify-between items-center text-[10px]">
+                          <span className="text-green-400">Diskon: -{formatCurrency(t.discountAmount)}</span>
+                          <span className="text-[#C9922B] font-medium">+{t.pointsEarned} Poin</span>
+                        </div>
+                      </div>
+
+                      <div className="flex justify-end pt-1">
+                        <a href={buildWhatsApp(t)} target="_blank" rel="noopener noreferrer"
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-green-600/20 text-green-400 text-xs font-semibold border border-green-500/10 hover:bg-green-600/30 transition-all">
+                          <MessageCircle size={13} />
+                          Kirim Nota WA
+                        </a>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
             </div>
           )}
         </div>

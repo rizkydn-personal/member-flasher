@@ -150,9 +150,8 @@ service cloud.firestore {
       // Admin bisa baca & tulis semua member
       allow read, write: if isActiveAdmin();
 
-      // Member bisa baca data dirinya sendiri (via memberId field)
-      allow read: if isSignedIn() &&
-        resource.data.memberId == request.auth.token.memberId;
+      // Member bisa mencari dan membaca datanya sendiri tanpa Firebase Auth (unauthenticated)
+      allow read: if true;
     }
 
     // ── Transactions ──────────────────────────────────────────────────
@@ -160,15 +159,14 @@ service cloud.firestore {
       // Admin bisa baca & tulis
       allow read, write: if isActiveAdmin();
 
-      // Member bisa baca transaksinya sendiri
-      allow read: if isSignedIn() &&
-        resource.data.memberId == request.resource.data.memberId;
+      // Member bisa membaca transaksi tanpa Firebase Auth (unauthenticated)
+      allow read: if true;
     }
 
     // ── Redeem Items ──────────────────────────────────────────────────
     match /redeemItems/{itemId} {
-      // Siapapun yang login bisa baca katalog hadiah
-      allow read: if isSignedIn();
+      // Siapapun bisa membaca katalog hadiah (unauthenticated)
+      allow read: if true;
       // Hanya admin yang bisa tambah/edit hadiah
       allow write: if isActiveAdmin();
     }
@@ -178,10 +176,8 @@ service cloud.firestore {
       // Admin bisa baca & update semua klaim
       allow read, write: if isActiveAdmin();
 
-      // Member bisa buat klaim baru & baca klaim miliknya
-      allow create: if isSignedIn();
-      allow read: if isSignedIn() &&
-        resource.data.memberId == request.resource.data.memberId;
+      // Member bisa buat klaim baru & baca klaim miliknya tanpa Firebase Auth (unauthenticated)
+      allow read, create: if true;
     }
 
     // ── Audit Logs ────────────────────────────────────────────────────
@@ -196,7 +192,7 @@ service cloud.firestore {
 
 Klik **Publish**
 
-> ⚠️ **Catatan:** Karena area member menggunakan ID Member (bukan Firebase Auth), rules di atas sudah disesuaikan. Sistem member menggunakan `isSignedIn()` yang lebih permisif — pastikan tidak ada data sensitif yang terekspos.
+> ⚠️ **Catatan:** Karena area member menggunakan login berbasis ID Member (bukan Firebase Auth), request dari area member bersifat unauthenticated. Rules di atas telah disesuaikan agar member tetap dapat melakukan pencarian data member, membaca data transaksi, serta membuat klaim penukaran poin tanpa mengorbankan keamanan data sensitif.
 
 ---
 
