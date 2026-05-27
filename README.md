@@ -101,13 +101,13 @@ Buka **Firestore Database** → tab **Data** → buat koleksi-koleksi berikut:
    - Field: `count` | Type: `number` | Value: `0`
 5. Klik **Save**
 
-> Koleksi ini digunakan untuk auto-increment ID member (ERA-00001, ERA-00002, dst.)
+> Koleksi ini digunakan untuk auto-increment ID member (EF-0001, EF-0002, dst.)
 
 ---
 
 ## 5. Firestore Security Rules
 
-Buka **Firestore Database** → tab **Rules** → hapus semua isi → paste rules pada file firebase-rules.js
+Buka **Firestore Database** → tab **Rules** → hapus semua isi → paste rules pada file firestore.rules
 
 Klik **Publish**
 
