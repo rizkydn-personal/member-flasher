@@ -198,14 +198,6 @@ NEXT_PUBLIC_FIREBASE_APP_ID=1:123456789:web:abc123
 
 ## 10. Install & Jalankan Aplikasi
 
-### Extract & Masuk ke Folder
-
-```bash
-# Extract ZIP
-unzip Era-Member-Complete.zip
-cd Era-Member-Complete
-```
-
 ### Install Dependencies
 
 ```bash
