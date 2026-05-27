@@ -1,0 +1,23 @@
+mkdir -p /home/claude/era-flasher/src/app/admin/dashboard
+mkdir -p /home/claude/era-flasher/src/app/admin/members
+mkdir -p /home/claude/era-flasher/src/app/admin/transactions
+mkdir -p /home/claude/era-flasher/src/app/admin/redeem
+mkdir -p /home/claude/era-flasher/src/app/admin/scan
+mkdir -p /home/claude/era-flasher/src/app/admin/reports
+mkdir -p "/home/claude/era-flasher/src/app/(auth)/login"
+mkdir -p /home/claude/era-flasher/src/app/member/dashboard
+mkdir -p /home/claude/era-flasher/src/app/member/profile
+mkdir -p /home/claude/era-flasher/src/app/member/history
+mkdir -p /home/claude/era-flasher/src/app/member/redeem
+mkdir -p /home/claude/era-flasher/src/app/api/og
+mkdir -p /home/claude/era-flasher/src/app/api/members
+mkdir -p /home/claude/era-flasher/src/app/api/transactions
+mkdir -p /home/claude/era-flasher/src/components/ui
+mkdir -p /home/claude/era-flasher/src/components/admin
+mkdir -p /home/claude/era-flasher/src/components/member
+mkdir -p /home/claude/era-flasher/src/components/shared
+mkdir -p /home/claude/era-flasher/src/lib
+mkdir -p /home/claude/era-flasher/src/types
+mkdir -p /home/claude/era-flasher/src/hooks
+mkdir -p /home/claude/era-flasher/public
+echo "done"

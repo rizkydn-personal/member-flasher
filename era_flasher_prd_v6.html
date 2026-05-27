@@ -1,0 +1,461 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .prd-wrap { padding: 1.5rem 0; color: var(--color-text-primary); font-family: var(--font-sans); }
+  .prd-header { border-left: 3px solid #1a6fd4; padding-left: 1rem; margin-bottom: 2rem; }
+  .prd-header h1 { font-size: 22px; font-weight: 500; }
+  .prd-header .meta { font-size: 13px; color: var(--color-text-secondary); margin-top: 4px; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 10px; border-radius: 20px; margin-left: 8px; background: #e6f1fb; color: #0c447c; }
+  .badge-updated { background: #eaf3de; color: #3b6d11; }
+  .section { margin-bottom: 2rem; }
+  .section-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.75rem; padding-bottom: 6px; border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; gap: 8px; }
+  .new-tag { font-size: 10px; font-weight: 500; padding: 1px 7px; border-radius: 20px; background: #eaf3de; color: #3b6d11; text-transform: uppercase; letter-spacing: 0.05em; }
+  .upd-tag { font-size: 10px; font-weight: 500; padding: 1px 7px; border-radius: 20px; background: #faeeda; color: #854f0b; text-transform: uppercase; letter-spacing: 0.05em; }
+  .overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .metric-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 0.875rem 1rem; }
+  .metric-card .label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .metric-card .value { font-size: 20px; font-weight: 500; }
+  .feature-list { list-style: none; }
+  .feature-list li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 14px; line-height: 1.5; }
+  .feature-list li:last-child { border-bottom: none; }
+  .feature-list li i { font-size: 16px; color: #1a6fd4; margin-top: 2px; flex-shrink: 0; }
+  .feature-list li i.new { color: #3b6d11; }
+  .rank-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .rank-card { border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); padding: 0.875rem; }
+  .rank-card .rank-name { font-size: 14px; font-weight: 500; margin: 6px 0 4px; }
+  .rank-card .rank-min { font-size: 12px; color: var(--color-text-secondary); }
+  .rank-card .rank-perk { font-size: 12px; margin-top: 8px; color: var(--color-text-secondary); line-height: 1.5; }
+  .rank-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .silver { background: #f4f4f4; } .silver .rank-name { color: #555; } .silver .rank-icon { background: #d0d0d0; color: #555; }
+  .gold { background: #faeeda; } .gold .rank-name { color: #854f0b; } .gold .rank-icon { background: #fac775; color: #633806; }
+  .platinum { background: #e1f5ee; } .platinum .rank-name { color: #0f6e56; } .platinum .rank-icon { background: #9fe1cb; color: #085041; }
+  .diamond { background: #eeedfe; } .diamond .rank-name { color: #3c3489; } .diamond .rank-icon { background: #cecbf6; color: #26215c; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .spec-table { width: 100%; font-size: 13px; border-collapse: collapse; }
+  .spec-table tr td { padding: 7px 0; border-bottom: 0.5px solid var(--color-border-tertiary); vertical-align: top; }
+  .spec-table tr td:first-child { color: var(--color-text-secondary); width: 45%; }
+  .spec-table tr:last-child td { border-bottom: none; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; }
+  .card-updated { border-color: #b5d4f4; }
+  .flow-steps { display: flex; flex-direction: column; gap: 0; }
+  .flow-step { display: flex; gap: 12px; align-items: flex-start; }
+  .step-num { width: 24px; height: 24px; border-radius: 50%; background: #e6f1fb; color: #0c447c; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .step-body { flex: 1; padding-bottom: 1rem; border-left: 1px dashed var(--color-border-tertiary); margin-left: -18px; padding-left: 26px; }
+  .flow-step:last-child .step-body { border-left: none; padding-bottom: 0; }
+  .step-title { font-size: 14px; font-weight: 500; }
+  .step-desc { font-size: 13px; color: var(--color-text-secondary); margin-top: 3px; line-height: 1.5; }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; margin: 2px; }
+  .tag-p1 { background: #fcebeb; color: #a32d2d; }
+  .tag-p2 { background: #faeeda; color: #854f0b; }
+  .tag-p3 { background: #eaf3de; color: #3b6d11; }
+  .discount-table { width: 100%; font-size: 13px; border-collapse: collapse; }
+  .discount-table th { text-align: left; font-weight: 500; font-size: 12px; color: var(--color-text-secondary); padding: 7px 10px; border-bottom: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); }
+  .discount-table th:first-child { border-radius: 6px 0 0 0; }
+  .discount-table th:last-child { border-radius: 0 6px 0 0; }
+  .discount-table td { padding: 9px 10px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .discount-table tr:last-child td { border-bottom: none; }
+  .highlight { font-weight: 500; color: #185fa5; }
+  .zero-row td { color: var(--color-text-secondary); }
+  .note-box { background: #e6f1fb; border-radius: var(--border-radius-md); padding: 10px 12px; font-size: 12px; color: #0c447c; margin-top: 12px; line-height: 1.6; }
+  .scan-box { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 14px; margin-top: 10px; }
+  .scan-box .scan-title { font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+  .method-row { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; }
+  .method-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .method-row i { font-size: 16px; color: #1a6fd4; margin-top: 1px; flex-shrink: 0; }
+  .method-label { font-weight: 500; min-width: 90px; }
+  .method-desc { color: var(--color-text-secondary); line-height: 1.5; }
+</style>
+
+<div class="prd-wrap">
+  <h2 class="sr-only">PRD Era Flasher Member Website v1.1</h2>
+
+  <div class="prd-header">
+    <h1>Era Flasher — Member Website <span class="badge">PRD v1.1</span></h1>
+    <div class="meta">Service HP Professional · Mei 2026 · Revisi: Skema diskon, detail pelanggan, metode scan</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Metrik Target</div>
+    <div class="overview-grid">
+      <div class="metric-card"><div class="label">Modul utama</div><div class="value">5</div></div>
+      <div class="metric-card"><div class="label">Tier member</div><div class="value">4</div></div>
+      <div class="metric-card"><div class="label">Min. transaksi diskon</div><div class="value">0×</div></div>
+      <div class="metric-card"><div class="label">Diskon maks.</div><div class="value">15%</div></div>
+      <div class="metric-card"><div class="label">Metode scan</div><div class="value">3</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Skema Diskon Transaksi <span class="upd-tag">Diperbarui</span></div>
+    <div class="card card-updated">
+      <table class="discount-table">
+        <thead>
+          <tr>
+            <th>Jumlah Transaksi</th>
+            <th>Rank</th>
+            <th>Diskon</th>
+            <th>Keterangan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>0 – 1×</td>
+            <td>Bronze</td>
+            <td class="highlight">0%</td>
+            <td>Member baru aktif, belum mendapat diskon</td>
+          </tr>
+          <tr>
+            <td>2 – 10×</td>
+            <td>Silver</td>
+            <td class="highlight">10%</td>
+            <td>Mulai aktif dari transaksi ke-2</td>
+          </tr>
+          <tr>
+            <td>11 – 30×</td>
+            <td>Gold</td>
+            <td class="highlight">12%</td>
+            <td>Naik otomatis setelah 10 transaksi</td>
+          </tr>
+          <tr>
+            <td>31× ke atas</td>
+            <td>Platinum</td>
+            <td class="highlight">15%</td>
+            <td>Unlimited, berlaku selamanya</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="note-box">
+        <i class="ti ti-info-circle" aria-hidden="true" style="font-size:14px; vertical-align:-2px; margin-right:4px;"></i>
+        Diskon dihitung otomatis dari total tagihan saat transaksi. Rank naik permanen — tidak bisa turun meskipun pelanggan lama tidak servis. Sistem menyimpan histori jumlah transaksi kumulatif.
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Sistem Rank Member</div>
+    
+<div class="rank-grid">
+      <div class="rank-card" style="background:#f6eee6;">
+        <div class="rank-icon" style="background:#d8b08c;color:#5a3718;"><i class="ti ti-shield" aria-hidden="true"></i></div>
+        <div class="rank-name" style="color:#7b4a21;">Bronze</div>
+        <div class="rank-min">0 – 1 transaksi</div>
+        <div class="rank-perk">Belum ada diskon · Member aktif · QR Member · Histori servis tersimpan</div>
+      </div>
+
+      <div class="rank-card silver">
+        <div class="rank-icon"><i class="ti ti-medal" aria-hidden="true"></i></div>
+        <div class="rank-name">Silver</div>
+        <div class="rank-min">2 – 10 transaksi</div>
+        <div class="rank-perk">Diskon 10% · +2 poin/transaksi · Cek HP gratis · Garansi servis</div>
+      </div>
+
+      <div class="rank-card gold">
+        <div class="rank-icon"><i class="ti ti-medal" aria-hidden="true"></i></div>
+        <div class="rank-name">Gold</div>
+        <div class="rank-min">11 – 30 transaksi</div>
+        <div class="rank-perk">Diskon 12% · +2 poin/transaksi · Prioritas antrian · Bonus spare part</div>
+      </div>
+
+      <div class="rank-card platinum">
+        <div class="rank-icon"><i class="ti ti-crown" aria-hidden="true"></i></div>
+        <div class="rank-name">Platinum</div>
+        <div class="rank-min">31+ transaksi</div>
+        <div class="rank-perk">Diskon 15% · +2 poin/transaksi · Antar jemput · Garansi diperpanjang</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section">
+    <div class="section-title">Fitur Halaman Pelanggan <span class="upd-tag">Diperbarui</span></div>
+    <div class="two-col">
+      <div class="card card-updated">
+        <p style="font-size: 13px; font-weight: 500; margin-bottom: 10px; color: var(--color-text-secondary);">Data & Profil Member</p>
+        <ul class="feature-list">
+          <li><i class="ti ti-user-circle" aria-hidden="true"></i><span>Nama lengkap, nomor HP, foto profil, ID member, tanggal bergabung</span></li>
+          <li><i class="ti ti-map-pin" aria-hidden="true" style="color:#3b6d11;"></i><span><strong style="font-weight:500;">Alamat</strong>: format text bebas tanpa struktur wajib agar input lebih cepat dan ringan <span class="tag" style="background:#eaf3de;color:#3b6d11;font-size:10px;">Baru</span></span></li>
+          <li><i class="ti ti-qrcode" aria-hidden="true"></i><span>QR Code unik per member, bisa disimpan & di-share</span></li>
+          <li><i class="ti ti-trophy" aria-hidden="true"></i><span>Rank aktif + progress bar ke rank berikutnya</span></li>
+          <li><i class="ti ti-coin" aria-hidden="true"></i><span>Saldo poin, total diskon diterima, total transaksi</span></li>
+          <li><i class="ti ti-history" aria-hidden="true"></i><span>Riwayat servis: tanggal, jenis HP, nominal, diskon yang dipotong</span></li>
+
+<li><i class="ti ti-gift" aria-hidden="true"></i><span>Menu penukaran poin: member dapat claim hadiah, poin otomatis terpotong, dan request langsung masuk ke dashboard admin realtime</span></li>
+
+        
+<li><i class="ti ti-brand-whatsapp" aria-hidden="true"></i><span>Tombol “Share via WhatsApp” pada registrasi member & setiap transaksi untuk kirim detail manual ke pelanggan</span></li>
+</ul>
+      </div>
+      <div class="card">
+        <p style="font-size: 13px; font-weight: 500; margin-bottom: 10px; color: var(--color-text-secondary);">Admin Panel</p>
+        <ul class="feature-list">
+          <li><i class="ti ti-users" aria-hidden="true"></i><span>Daftar member, filter per rank, search, export data</span></li>
+          <li><i class="ti ti-receipt" aria-hidden="true"></i><span>Input transaksi, kalkulasi diskon & poin otomatis</span></li>
+          <li><i class="ti ti-badge" aria-hidden="true"></i><span>Setelah transaksi berhasil, sistem menampilkan tombol share WhatsApp manual</span></li>
+          <li><i class="ti ti-bell" aria-hidden="true"></i><span>Template share WhatsApp manual untuk admin</span></li>
+          <li><i class="ti ti-report-analytics" aria-hidden="true"></i><span>Laporan: pendapatan, total diskon, member aktif per bulan</span></li>
+
+<li><i class="ti ti-package" aria-hidden="true"></i><span>Menu kelola penukaran poin: tambah hadiah, upload gambar produk, atur jumlah poin yang dibutuhkan</span></li>
+<li><i class="ti ti-shield-lock" aria-hidden="true"></i><span>Sistem admin security tinggi: role admin, validasi Firebase Rules, audit log aktivitas, proteksi manipulasi poin & transaksi</span></li>
+
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="section">
+    <div class="section-title">Sistem Penukaran Poin <span class="new-tag">Baru</span></div>
+    <div class="two-col">
+      <div class="card">
+        <p style="font-size: 13px; font-weight: 500; margin-bottom: 10px; color: var(--color-text-secondary);">Fitur Member</p>
+        <ul class="feature-list">
+          <li><i class="ti ti-coin"></i><span>Setiap transaksi otomatis mendapat 2 poin</span></li>
+          <li><i class="ti ti-gift"></i><span>Member dapat melihat katalog hadiah penukaran poin</span></li>
+          <li><i class="ti ti-click"></i><span>Claim hadiah langsung dari dashboard member</span></li>
+          <li><i class="ti ti-refresh"></i><span>Poin otomatis berkurang setelah claim berhasil</span></li>
+          <li><i class="ti ti-brand-whatsapp"></i><span>Admin dapat share detail penukaran via WhatsApp manual</span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <p style="font-size: 13px; font-weight: 500; margin-bottom: 10px; color: var(--color-text-secondary);">Fitur Admin</p>
+        <ul class="feature-list">
+          <li><i class="ti ti-plus"></i><span>Tambah hadiah penukaran poin</span></li>
+          <li><i class="ti ti-photo"></i><span>Upload image produk hadiah</span></li>
+          <li><i class="ti ti-settings"></i><span>Atur jumlah poin yang dibutuhkan</span></li>
+          <li><i class="ti ti-list-details"></i><span>Lihat detail claim member realtime</span></li>
+          <li><i class="ti ti-database"></i><span>Data claim tersimpan di Firebase Firestore</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note-box" style="margin-top:12px;">
+      Semua claim penukaran poin tersimpan realtime ke server Firebase dan masuk langsung ke dashboard admin untuk diproses.
+    </div>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">Menu Scan — Metode Pencarian Member <span class="new-tag">Diperbarui</span></div>
+    <div class="card card-updated">
+      <div class="scan-box">
+        <div class="scan-title">Single Smart Search Member</div>
+        
+<div class="method-row">
+          <i class="ti ti-search" aria-hidden="true"></i>
+          <div>
+            <span class="method-label">Universal Search</span>
+            <span class="method-desc">— Admin cukup menggunakan satu search bar untuk scan QR, cari nomor HP, atau cari ID member. Sistem otomatis mendeteksi input dan menampilkan member secara realtime.</span>
+          </div>
+        </div>
+
+      </div>
+      <div class="note-box" style="margin-top: 10px;">
+        <i class="ti ti-bulb" aria-hidden="true" style="font-size:14px; vertical-align:-2px; margin-right:4px;"></i>
+        Setelah member ditemukan (via metode apapun), sistem menampilkan kartu ringkasan: nama, rank, jumlah transaksi, dan diskon yang berlaku saat ini — sebelum admin mengkonfirmasi transaksi.
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Alur Transaksi di Kasir</div>
+    <div class="card">
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Identifikasi Member</div>
+            <div class="step-desc">Kasir menggunakan satu search bar universal untuk scan QR, mencari nomor HP, atau ID member. Sistem otomatis menampilkan kartu member: nama, rank, dan diskon aktif.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Input Detail Servis</div>
+            <div class="step-desc">Kasir masukkan jenis HP, jenis kerusakan, dan nominal tagihan. Sistem otomatis hitung potongan diskon sesuai rank.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Konfirmasi & Simpan</div>
+            <div class="step-desc">Kasir konfirmasi transaksi. Sistem update counter, akumulasi poin, dan cek apakah rank naik.</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Notifikasi ke Pelanggan</div>
+            <div class="step-desc">Admin klik tombol “Share via WhatsApp”. Sistem menyiapkan template pesan transaksi untuk dikirim manual ke pelanggan tanpa integrasi API WhatsApp.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="section">
+    <div class="section-title">Arsitektur Sistem Ringan <span class="new-tag">Baru</span></div>
+    <div class="card">
+      <table class="spec-table">
+        <tr><td>Frontend + Hosting</td><td>Vercel</td></tr>
+        <tr><td>Database</td><td>Firebase Firestore</td></tr>
+        <tr><td>Authentication</td><td>Firebase Auth</td></tr>
+        <tr><td>Storage</td><td>Firebase Storage</td></tr>
+        <tr><td>Backend</td><td>Firebase Functions (opsional)</td></tr>
+      </table>
+
+      <div class="note-box">
+        Sistem dibuat seringan mungkin agar hemat biaya, mudah maintenance, dan cepat digunakan admin toko. 
+        Tidak menggunakan VPS atau backend kompleks.
+      </div>
+
+      <div class="scan-box">
+        <div class="scan-title">Prinsip Sistem</div>
+        <div class="method-row">
+          <i class="ti ti-bolt"></i>
+          <div>
+            <span class="method-label">Ringan</span>
+            <span class="method-desc">Mengutamakan performa cepat dan minim maintenance.</span>
+          </div>
+        </div>
+        <div class="method-row">
+          <i class="ti ti-brand-firebase"></i>
+          <div>
+            <span class="method-label">Realtime</span>
+            <span class="method-desc">Frontend langsung terhubung ke Firebase tanpa backend berat.</span>
+          </div>
+        </div>
+        <div class="method-row">
+          <i class="ti ti-brand-whatsapp"></i>
+          <div>
+            <span class="method-label">Manual WA</span>
+            <span class="method-desc">Tanpa API WhatsApp otomatis. Hanya tombol share manual.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  
+  
+  
+  <div class="section">
+    <div class="section-title">Branding System <span class="new-tag">Baru</span></div>
+    <div class="card">
+      <ul class="feature-list">
+        <li><i class="ti ti-brand-appgallery"></i><span>Menggunakan logo resmi Era Flasher yang disediakan owner</span></li>
+        <li><i class="ti ti-browser"></i><span>Menggunakan favicon custom dari asset yang disediakan</span></li>
+        <li><i class="ti ti-id-badge"></i><span>Logo otomatis tampil pada member card image dan halaman dashboard</span></li>
+        <li><i class="ti ti-photo"></i><span>Semua asset branding disimpan di Firebase Storage</span></li>
+      </ul>
+
+      <div class="note-box">
+        Sistem menggunakan asset logo dan favicon resmi dari owner agar branding konsisten di website, dashboard admin, dan member card image.
+      </div>
+    </div>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">Generate Card Image System <span class="new-tag">Baru</span></div>
+    <div class="card">
+      <table class="spec-table">
+        <tr><td>Metode</td><td>@vercel/og</td></tr>
+        <tr><td>Hosting</td><td>Vercel Edge Function</td></tr>
+        <tr><td>Format Output</td><td>PNG Image</td></tr>
+        <tr><td>Tujuan</td><td>Member Card & Rank Upgrade Card</td></tr>
+      </table>
+
+      <div class="note-box">
+        Sistem menggunakan <strong>@vercel/og</strong> untuk generate image secara ringan langsung dari Vercel tanpa server berat dan tanpa layanan pihak ketiga.
+      </div>
+
+      <div class="scan-box">
+        <div class="scan-title">Kapan Image Digenerate?</div>
+
+        <div class="method-row">
+          <i class="ti ti-id-badge"></i>
+          <div>
+            <span class="method-label">Member Baru</span>
+            <span class="method-desc">
+              Saat pertama kali member dibuat, sistem otomatis generate kartu member PNG berisi nama, QR code, ID member, rank Bronze, dan poin awal.
+            </span>
+          </div>
+        </div>
+
+        <div class="method-row">
+          <i class="ti ti-trophy"></i>
+          <div>
+            <span class="method-label">Naik Rank</span>
+            <span class="method-desc">
+              Saat member naik rank (Silver, Gold, Platinum), sistem generate image rank upgrade baru untuk dibagikan ke pelanggan via WhatsApp.
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="scan-box" style="margin-top:12px;">
+        <div class="scan-title">Konten Card Image</div>
+
+        <div class="method-row">
+          <i class="ti ti-user"></i>
+          <div>
+            <span class="method-label">Informasi</span>
+            <span class="method-desc">
+              Nama member, ID member, rank, total poin, QR code, logo Era Flasher.
+            </span>
+          </div>
+        </div>
+
+        <div class="method-row">
+          <i class="ti ti-brand-whatsapp"></i>
+          <div>
+            <span class="method-label">Share WA</span>
+            <span class="method-desc">
+              Admin dapat langsung share image card ke pelanggan melalui tombol “Share via WhatsApp”.
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="note-box" style="margin-top:12px;">
+        Generate image hanya dilakukan untuk kartu member awal dan saat naik rank agar sistem tetap ringan, cepat, dan hemat resource.
+      </div>
+    </div>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">Sistem Keamanan Admin <span class="new-tag">Critical</span></div>
+    <div class="card">
+      <ul class="feature-list">
+        <li><i class="ti ti-lock"></i><span>Firebase Authentication wajib untuk seluruh admin panel</span></li>
+        <li><i class="ti ti-user-shield"></i><span>Role-based access: Super Admin, Kasir, Staff</span></li>
+        <li><i class="ti ti-shield-check"></i><span>Firestore Security Rules untuk proteksi manipulasi data</span></li>
+        <li><i class="ti ti-history-toggle"></i><span>Audit log aktivitas admin: transaksi, edit poin, edit member</span></li>
+        <li><i class="ti ti-device-desktop-analytics"></i><span>Session management & auto logout admin tidak aktif</span></li>
+        <li><i class="ti ti-alert-triangle"></i><span>Proteksi manipulasi poin dan transaksi langsung dari frontend</span></li>
+      </ul>
+
+      <div class="note-box">
+        Sistem admin dibuat sangat kuat untuk meminimalkan kebocoran data, manipulasi poin, dan penyalahgunaan transaksi. 
+        Semua validasi penting dilakukan melalui Firebase Security Rules dan validasi role admin.
+      </div>
+    </div>
+  </div>
+
+
+  <div class="section">
+    <div class="section-title">Prioritas Pengembangan</div>
+    <div class="card">
+      <ul class="feature-list">
+        <li><i class="ti ti-circle-check" aria-hidden="true"></i><span><span class="tag tag-p1">P1 – Must Have</span> Registrasi member (+ alamat), scan QR, search no. HP & ID member, kalkulasi diskon otomatis, share WhatsApp manual, riwayat transaksi</span></li>
+        <li><i class="ti ti-circle-check" aria-hidden="true"></i><span><span class="tag tag-p2">P2 – Should Have</span> Dashboard member, progress rank, riwayat transaksi, laporan admin bulanan, export data</span></li>
+        <li><i class="ti ti-circle-check" aria-hidden="true"></i><span><span class="tag tag-p3">P3 – Nice to Have</span> Tukar poin, promo ulang tahun, referral program</span></li>
+      </ul>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,1 @@
+buatkan web sesuai file prd, gunakan ui kekinian, saya akan menggunakan tech nextjs, setiap kali membuat file kode jadikan file kode itu bisa di lihat dan di download, atau bisa langsung jadikan file zip, pada profile user gunakan template profile shape
