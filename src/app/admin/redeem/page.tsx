@@ -1,10 +1,10 @@
 'use client'
 import { useEffect, useState, useCallback } from 'react'
 import AdminLayout from '@/components/shared/AdminLayout'
-import { collection, getDocs, addDoc, updateDoc, doc, query, orderBy, serverTimestamp, runTransaction, increment } from 'firebase/firestore'
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, orderBy, serverTimestamp, runTransaction, increment } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
 import { RedeemItem, RedeemClaim, formatDate } from '@/types'
-import { Gift, Plus, X, Package, CheckCircle, Clock, XCircle, RefreshCw } from 'lucide-react'
+import { Gift, Plus, X, Package, CheckCircle, Clock, XCircle, RefreshCw, Edit, Trash2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import clsx from 'clsx'
 import { subscribeToRedeemClaims } from '@/lib/firestore'
@@ -20,6 +20,11 @@ export default function RedeemPage() {
   const [form, setForm] = useState(emptyItem)
   const [submitting, setSubmitting] = useState(false)
   const [claimFilter, setClaimFilter] = useState<'all' | 'pending' | 'processing' | 'completed' | 'rejected'>('pending')
+  const [showEdit, setShowEdit] = useState(false)
+  const [editingItem, setEditingItem] = useState<RedeemItem | null>(null)
+  const [editForm, setEditForm] = useState(emptyItem)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [deletingItem, setDeletingItem] = useState<RedeemItem | null>(null)
 
   const loadItems = useCallback(async () => {
     setLoadingItems(true)
@@ -60,6 +65,60 @@ export default function RedeemPage() {
       await updateDoc(doc(db, 'redeemItems', item.id), { isActive: !item.isActive })
       loadItems()
     } catch { toast.error('Gagal memperbarui hadiah') }
+  }
+
+  const handleEditClick = (item: RedeemItem) => {
+    setEditingItem(item)
+    setEditForm({
+      name: item.name,
+      description: item.description || '',
+      pointsRequired: String(item.pointsRequired),
+      stock: String(item.stock),
+    })
+    setShowEdit(true)
+  }
+
+  const handleEditItem = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editingItem) return
+    setSubmitting(true)
+    try {
+      await updateDoc(doc(db, 'redeemItems', editingItem.id), {
+        name: editForm.name,
+        description: editForm.description,
+        pointsRequired: Number(editForm.pointsRequired),
+        stock: Number(editForm.stock),
+      })
+      toast.success('Hadiah berhasil diperbarui!')
+      setShowEdit(false)
+      setEditingItem(null)
+      loadItems()
+    } catch {
+      toast.error('Gagal memperbarui hadiah')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleDeleteClick = (item: RedeemItem) => {
+    setDeletingItem(item)
+    setShowDeleteConfirm(true)
+  }
+
+  const handleDeleteConfirm = async () => {
+    if (!deletingItem) return
+    setSubmitting(true)
+    try {
+      await deleteDoc(doc(db, 'redeemItems', deletingItem.id))
+      toast.success('Hadiah berhasil dihapus!')
+      setShowDeleteConfirm(false)
+      setDeletingItem(null)
+      loadItems()
+    } catch {
+      toast.error('Gagal menghapus hadiah')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   const handleClaimStatus = async (claim: RedeemClaim, status: 'processing' | 'completed' | 'rejected') => {
@@ -261,23 +320,43 @@ export default function RedeemPage() {
                 Belum ada hadiah
               </div>
             ) : items.map(item => (
-              <div key={item.id} className={clsx('glass-card rounded-2xl p-4', !item.isActive && 'opacity-50')}>
-                <div className="w-full h-32 rounded-xl bg-white/5 flex items-center justify-center mb-3">
-                  <Gift size={32} className="text-white/20" />
+              <div key={item.id} className={clsx('glass-card rounded-2xl p-4 flex flex-col justify-between', !item.isActive && 'opacity-60')}>
+                <div>
+                  <div className="w-full h-32 rounded-xl bg-white/5 flex items-center justify-center mb-3 relative group">
+                    <Gift size={32} className="text-white/20" />
+                    {!item.isActive && (
+                      <span className="absolute top-2 right-2 bg-red-500/20 border border-red-500/30 text-red-400 text-[10px] px-2 py-0.5 rounded-full font-medium">
+                        Nonaktif
+                      </span>
+                    )}
+                  </div>
+                  <p className="font-medium text-white">{item.name}</p>
+                  {item.description && <p className="text-xs text-white/45 mt-1">{item.description}</p>}
+                  <div className="flex items-center justify-between mt-3">
+                    <span className="text-sm font-bold text-[#C9922B]">{item.pointsRequired} poin</span>
+                    <span className="text-xs text-white/40">Stok: {item.stock}</span>
+                  </div>
                 </div>
-                <p className="font-medium text-white">{item.name}</p>
-                {item.description && <p className="text-xs text-white/40 mt-1">{item.description}</p>}
-                <div className="flex items-center justify-between mt-3">
-                  <span className="text-sm font-bold text-[#C9922B]">{item.pointsRequired} poin</span>
-                  <span className="text-xs text-white/40">Stok: {item.stock}</span>
+                <div className="flex items-center gap-2 mt-4 pt-3 border-t border-white/5">
+                  <button onClick={() => handleToggleItem(item)}
+                    className={clsx('flex-1 py-2 rounded-xl text-xs font-medium transition-all',
+                      item.isActive
+                        ? 'bg-amber-500/10 text-amber-400 hover:bg-amber-500/20'
+                        : 'bg-green-500/10 text-green-400 hover:bg-green-500/20')}
+                    title={item.isActive ? 'Nonaktifkan Hadiah' : 'Aktifkan Hadiah'}>
+                    {item.isActive ? 'Nonaktifkan' : 'Aktifkan'}
+                  </button>
+                  <button onClick={() => handleEditClick(item)}
+                    className="p-2 rounded-xl bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 transition-all flex items-center justify-center"
+                    title="Edit Hadiah">
+                    <Edit size={14} />
+                  </button>
+                  <button onClick={() => handleDeleteClick(item)}
+                    className="p-2 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-all flex items-center justify-center"
+                    title="Hapus Hadiah">
+                    <Trash2 size={14} />
+                  </button>
                 </div>
-                <button onClick={() => handleToggleItem(item)}
-                  className={clsx('w-full mt-3 py-2 rounded-xl text-xs font-medium transition-all',
-                    item.isActive
-                      ? 'bg-red-500/10 text-red-400 hover:bg-red-500/20'
-                      : 'bg-green-500/10 text-green-400 hover:bg-green-500/20')}>
-                  {item.isActive ? 'Nonaktifkan' : 'Aktifkan'}
-                </button>
               </div>
             ))}
           </div>
@@ -318,6 +397,73 @@ export default function RedeemPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Item Modal */}
+      {showEdit && editingItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+          <div className="glass-card rounded-2xl p-6 w-full max-w-md animate-scale-in">
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="font-display font-bold text-white">Edit Hadiah</h2>
+              <button onClick={() => { setShowEdit(false); setEditingItem(null); }} className="text-white/30 hover:text-white">
+                <X size={18} />
+              </button>
+            </div>
+            <form onSubmit={handleEditItem} className="space-y-4">
+              {[
+                { key: 'name', label: 'Nama Hadiah', placeholder: 'Aksesoris HP, Voucher, ...', type: 'text', required: true },
+                { key: 'description', label: 'Deskripsi', placeholder: 'Deskripsi singkat...', type: 'text', required: false },
+                { key: 'pointsRequired', label: 'Poin Dibutuhkan', placeholder: '100', type: 'number', required: true },
+                { key: 'stock', label: 'Jumlah Stok', placeholder: '10', type: 'number', required: true },
+              ].map(({ key, label, placeholder, type, required }) => (
+                <div key={key}>
+                  <label className="block text-xs text-white/40 uppercase tracking-wider mb-2">{label}</label>
+                  <input type={type} value={editForm[key as keyof typeof editForm]}
+                    onChange={e => setEditForm(f => ({ ...f, [key]: e.target.value }))}
+                    placeholder={placeholder} required={required}
+                    className="input-dark w-full px-4 py-3 rounded-xl text-sm" />
+                </div>
+              ))}
+              <div className="flex gap-3 pt-2">
+                <button type="button" onClick={() => { setShowEdit(false); setEditingItem(null); }}
+                  className="flex-1 py-3 rounded-xl text-sm text-white/40 border border-white/10 hover:bg-white/5 transition-all">
+                  Batal
+                </button>
+                <button type="submit" disabled={submitting}
+                  className="flex-1 btn-gold py-3 rounded-xl text-sm font-semibold disabled:opacity-50">
+                  {submitting ? 'Menyimpan...' : 'Simpan Perubahan'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteConfirm && deletingItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+          <div className="glass-card rounded-2xl p-6 w-full max-w-sm animate-scale-in">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-display font-bold text-white text-lg">Hapus Hadiah</h2>
+              <button onClick={() => setShowDeleteConfirm(false)} className="text-white/30 hover:text-white">
+                <X size={18} />
+              </button>
+            </div>
+            <p className="text-sm text-white/70 mb-6 font-sans">
+              Apakah Anda yakin ingin menghapus hadiah <span className="text-[#C9922B] font-semibold">"{deletingItem.name}"</span>? Tindakan ini tidak dapat dibatalkan.
+            </p>
+            <div className="flex gap-3">
+              <button type="button" onClick={() => setShowDeleteConfirm(false)}
+                className="flex-1 py-2.5 rounded-xl text-sm text-white/40 border border-white/10 hover:bg-white/5 transition-all">
+                Batal
+              </button>
+              <button type="button" onClick={handleDeleteConfirm} disabled={submitting}
+                className="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-red-500 text-white hover:bg-red-600 transition-all disabled:opacity-50">
+                {submitting ? 'Menghapus...' : 'Ya, Hapus'}
+              </button>
+            </div>
           </div>
         </div>
       )}
